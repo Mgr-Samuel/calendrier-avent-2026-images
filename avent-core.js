@@ -90,7 +90,7 @@ document.body.innerHTML="\n  <div id=\"app-root\" style=\"background:#0D1844;col
   function displayPuzzle(){today=teamMode&&normalizeId(player?.matricule)==='1844'&&today?today:puzzles.find(p=>p.date===dateUTC())||null;if(!today){const next=puzzles.find(p=>p.date>dateUTC());text($('next-date'),next?'Prochaine case : '+formatDate(next.date)+'.':'Le calendrier est terminé.');show('no-puzzle-screen');return}const old=existing();if(old&&!teamMode){if(localPlayed(player,today.number))displayResult(old);else{show('calendar-screen');renderCalendar()}return}
     text($('player-caption'),'Vous jouez en tant que '+player.nom);text($('case-heading'),'Case '+today.number+' · '+formatDate(today.date));text($('category-name'),today.category);text($('difficulty'),today.difficulty);
     const img=$('case-image');$('image-fallback').classList.add('hidden');img.classList.remove('hidden');img.src=ROOT+today.image;img.alt='Quatre images de la case '+today.number;queueMicrotask(()=>{if(img.complete&&img.naturalWidth===0){img.classList.add('hidden');$('image-fallback').classList.remove('hidden')}});
-    $('answer').value='';text($('save-status'),'');text($('save-diagnostic'),'');$('save-diagnostic').classList.add('hidden');$('retry-button').classList.add('hidden');renderLetters();show('puzzle-screen');started=performance.now();rememberPuzzleStart();
+    $('answer').value='';text($('save-status'),'');text($('save-diagnostic'),'');$('save-diagnostic').classList.add('hidden');$('retry-button').classList.add('hidden');renderLetters();show('puzzle-screen');started=performance.now();let clk=false;const go=()=>{if(clk)return;clk=true;started=performance.now();rememberPuzzleStart()};img.addEventListener('load',go,{once:true});img.addEventListener('error',()=>setTimeout(go,0),{once:true});if(img.complete&&img.naturalWidth>0)go();setTimeout(go,12000);
   }
   const isHiddenPlayer=r=>normalizeId(r.matricule).startsWith('TEST')||normalizeName(r.nom).startsWith('TEST')||normalizeName(r.nom)==='ABDOULRACHIDBAMBA';
   const isMarketing=r=>normalizeName(r.direction||'').includes('MARKETING');
@@ -168,4 +168,6 @@ setInterval(function(){try{var tb=document.getElementById('team-banner');var tea
 })();
 
 try{const DBL=()=>Array.isArray(window.__DOUBLE)?window.__DOUBLE:[];const cd=document.getElementById('countdown');if(cd){const b=document.createElement('p');b.id='double-banner';b.className='canva-text hidden';b.style.cssText='font-weight:700;color:#ffc857;text-align:center;margin:8px 0';cd.parentNode.insertBefore(b,cd);const upd=()=>{try{const t=dateUTC();const n=new Date(new Date(t+'T12:00:00Z').getTime()+864e5).toISOString().slice(0,10);let m='';if(DBL().includes(t))m='⚡ Jour double : les points comptent double aujourd’hui !';else if(DBL().includes(n))m='⚡ Demain, c’est jour double : les points comptent double !';b.textContent=m;b.classList.toggle('hidden',!m)}catch(e){}};upd();setInterval(upd,30000)}}catch(e){}
+
+try{const tp=puzzles.find(p=>p.date===dateUTC());if(tp&&tp.image){const pre=new Image();pre.src=ROOT+tp.image}}catch(e){}
 })();
